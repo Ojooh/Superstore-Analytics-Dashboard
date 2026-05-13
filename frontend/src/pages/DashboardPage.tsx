@@ -57,6 +57,7 @@ export function DashboardPage() {
   const filterOptions = useFilterOptions();
   const dashboard = useDashboardData(filters.appliedValue);
   const isFilterLoading = dashboard.isLoading || filterOptions.isLoading;
+  const { resources } = dashboard;
 
   return (
     <DashboardLayout>
@@ -84,43 +85,58 @@ export function DashboardPage() {
         </div>
       ) : null}
 
-      <KpiGrid data={dashboard.data?.kpis} isLoading={dashboard.isLoading} />
+      <KpiGrid
+        data={resources.kpis.data}
+        isLoading={resources.kpis.isLoading}
+      />
 
       <Suspense fallback={null}>
         <div className={dashboardTheme.app.twoColumn}>
           <SalesTrendCard
-            data={dashboard.data?.monthlySalesTrend}
-            isLoading={dashboard.isLoading}
+            data={resources.monthlySalesTrend.data}
+            isLoading={resources.monthlySalesTrend.isLoading}
           />
           <RegionalPerformanceCard
-            data={dashboard.data?.regionalSales}
-            isLoading={dashboard.isLoading}
+            data={resources.regionalSales.data}
+            isLoading={resources.regionalSales.isLoading}
           />
         </div>
 
         <div className={dashboardTheme.app.balancedTwoColumn}>
           <CategoryBreakdownCard
-            data={dashboard.data?.categorySales}
-            isLoading={dashboard.isLoading}
+            data={resources.categorySales.data}
+            isLoading={resources.categorySales.isLoading}
           />
           <InsightsPanel
-            categories={dashboard.data?.categorySales}
-            isLoading={dashboard.isLoading}
-            kpis={dashboard.data?.kpis}
-            products={dashboard.data?.topProducts}
-            regions={dashboard.data?.regionalSales}
-            discountProfitPoints={dashboard.data?.discountProfitPoints}
+            categories={resources.categorySales.data}
+            isLoading={
+              resources.kpis.isLoading
+              || resources.categorySales.isLoading
+              || resources.topProducts.isLoading
+              || resources.regionalSales.isLoading
+              || resources.discountProfitPoints.isLoading
+            }
+            kpis={resources.kpis.data}
+            products={resources.topProducts.data}
+            regions={resources.regionalSales.data}
+            discountProfitPoints={resources.discountProfitPoints.data}
           />
         </div>
 
         <DiscountProfitScatterCard
-          data={dashboard.data?.discountProfitPoints}
-          isLoading={dashboard.isLoading}
+          data={resources.discountProfitPoints.data}
+          isLoading={resources.discountProfitPoints.isLoading}
         />
 
         <div className={dashboardTheme.app.balancedTwoColumn}>
-          <TopProductsTable data={dashboard.data?.topProducts} isLoading={dashboard.isLoading} />
-          <TopCustomersTable data={dashboard.data?.topCustomers} isLoading={dashboard.isLoading} />
+          <TopProductsTable
+            data={resources.topProducts.data}
+            isLoading={resources.topProducts.isLoading}
+          />
+          <TopCustomersTable
+            data={resources.topCustomers.data}
+            isLoading={resources.topCustomers.isLoading}
+          />
         </div>
       </Suspense>
     </DashboardLayout>

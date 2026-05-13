@@ -1,10 +1,36 @@
 import { useEffect, useMemo, useState } from "react";
 import { dashboardApi, type DashboardApi } from "../api/dashboardApi";
-import type { DashboardData } from "../types/dashboard";
+import type {
+  CategorySales,
+  DashboardData,
+  DiscountProfitPoint,
+  MonthlySalesPoint,
+  RegionalSales,
+  SalesKpis,
+  TopCustomer,
+  TopProduct,
+} from "../types/dashboard";
 import type { DateFilterState } from "../types/filters";
 
+export interface DashboardResourceState<TData> {
+  readonly data?: TData;
+  readonly isLoading: boolean;
+  readonly error?: Error;
+}
+
+export interface DashboardResources {
+  readonly kpis: DashboardResourceState<SalesKpis>;
+  readonly monthlySalesTrend: DashboardResourceState<MonthlySalesPoint[]>;
+  readonly regionalSales: DashboardResourceState<RegionalSales[]>;
+  readonly categorySales: DashboardResourceState<CategorySales[]>;
+  readonly topProducts: DashboardResourceState<TopProduct[]>;
+  readonly topCustomers: DashboardResourceState<TopCustomer[]>;
+  readonly discountProfitPoints: DashboardResourceState<DiscountProfitPoint[]>;
+}
+
 export interface DashboardDataState {
-  readonly data?: DashboardData;
+  readonly data: Partial<DashboardData>;
+  readonly resources: DashboardResources;
   readonly isLoading: boolean;
   readonly error?: Error;
   readonly reload: () => void;
@@ -19,15 +45,80 @@ export class DashboardDataLoader {
   ): Promise<DashboardData> {
     return this.api.getDashboardData(filters, signal);
   }
+
+  public loadKpis(
+    filters: DateFilterState,
+    signal?: AbortSignal,
+  ): Promise<SalesKpis> {
+    return this.api.getSalesKpis(filters, signal);
+  }
+
+  public loadMonthlySalesTrend(
+    filters: DateFilterState,
+    signal?: AbortSignal,
+  ): Promise<MonthlySalesPoint[]> {
+    return this.api.getMonthlySalesTrend(filters, signal);
+  }
+
+  public loadRegionalSales(
+    filters: DateFilterState,
+    signal?: AbortSignal,
+  ): Promise<RegionalSales[]> {
+    return this.api.getRegionalSales(filters, signal);
+  }
+
+  public loadCategorySales(
+    filters: DateFilterState,
+    signal?: AbortSignal,
+  ): Promise<CategorySales[]> {
+    return this.api.getCategorySales(filters, signal);
+  }
+
+  public loadTopProducts(
+    filters: DateFilterState,
+    signal?: AbortSignal,
+  ): Promise<TopProduct[]> {
+    return this.api.getTopProducts(filters, signal);
+  }
+
+  public loadTopCustomers(
+    filters: DateFilterState,
+    signal?: AbortSignal,
+  ): Promise<TopCustomer[]> {
+    return this.api.getTopCustomers(filters, signal);
+  }
+
+  public loadDiscountProfitPoints(
+    filters: DateFilterState,
+    signal?: AbortSignal,
+  ): Promise<DiscountProfitPoint[]> {
+    return this.api.getDiscountProfitPoints(filters, signal);
+  }
 }
+
+const createLoadingResources = (): DashboardResources => ({
+  kpis: { isLoading: true },
+  monthlySalesTrend: { isLoading: true },
+  regionalSales: { isLoading: true },
+  categorySales: { isLoading: true },
+  topProducts: { isLoading: true },
+  topCustomers: { isLoading: true },
+  discountProfitPoints: { isLoading: true },
+});
+
+const toError = (error: unknown): Error => (
+  error instanceof Error
+    ? error
+    : new Error("Unknown error")
+);
 
 export function useDashboardData(
   filters: DateFilterState,
   loader?: DashboardDataLoader,
 ): DashboardDataState {
-  const [data, setData] = useState<DashboardData | undefined>();
-  const [error, setError] = useState<Error | undefined>();
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [resources, setResources] = useState<DashboardResources>(
+    createLoadingResources,
+  );
   const [version, setVersion] = useState<number>(0);
   const stableFilters = useMemo(() => filters, [filters]);
   const stableLoader = useMemo(
@@ -38,35 +129,91 @@ export function useDashboardData(
   useEffect(() => {
     const controller = new AbortController();
 
-    setIsLoading(true);
-    setError(undefined);
-    setData(undefined);
+    setResources(createLoadingResources());
 
-    stableLoader
-      .load(stableFilters, controller.signal)
-      .then((nextData) => {
-        if (!controller.signal.aborted) {
-          setData(nextData);
-        }
-      })
-      .catch((nextError: unknown) => {
-        if (!controller.signal.aborted) {
-          setError(nextError instanceof Error ? nextError : new Error("Unknown error"));
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      });
+    const loadResource = <TKey extends keyof DashboardResources>(
+      key: TKey,
+      request: Promise<DashboardResources[TKey]["data"]>,
+    ) => {
+      request
+        .then((data) => {
+          if (!controller.signal.aborted) {
+            setResources((current) => ({
+              ...current,
+              [key]: {
+                data,
+                isLoading: false,
+              },
+            }));
+          }
+        })
+        .catch((error: unknown) => {
+          if (!controller.signal.aborted) {
+            setResources((current) => ({
+              ...current,
+              [key]: {
+                error: toError(error),
+                isLoading: false,
+              },
+            }));
+          }
+        });
+    };
+
+    loadResource(
+      "kpis",
+      stableLoader.loadKpis(stableFilters, controller.signal),
+    );
+    loadResource(
+      "monthlySalesTrend",
+      stableLoader.loadMonthlySalesTrend(stableFilters, controller.signal),
+    );
+    loadResource(
+      "regionalSales",
+      stableLoader.loadRegionalSales(stableFilters, controller.signal),
+    );
+    loadResource(
+      "categorySales",
+      stableLoader.loadCategorySales(stableFilters, controller.signal),
+    );
+    loadResource(
+      "topProducts",
+      stableLoader.loadTopProducts(stableFilters, controller.signal),
+    );
+    loadResource(
+      "topCustomers",
+      stableLoader.loadTopCustomers(stableFilters, controller.signal),
+    );
+    loadResource(
+      "discountProfitPoints",
+      stableLoader.loadDiscountProfitPoints(stableFilters, controller.signal),
+    );
 
     return () => {
       controller.abort();
     };
   }, [stableLoader, stableFilters, version]);
 
+  const data = useMemo<Partial<DashboardData>>(
+    () => ({
+      kpis: resources.kpis.data,
+      monthlySalesTrend: resources.monthlySalesTrend.data,
+      regionalSales: resources.regionalSales.data,
+      categorySales: resources.categorySales.data,
+      topProducts: resources.topProducts.data,
+      topCustomers: resources.topCustomers.data,
+      discountProfitPoints: resources.discountProfitPoints.data,
+    }),
+    [resources],
+  );
+
+  const resourceList = Object.values(resources);
+  const isLoading = resourceList.some((resource) => resource.isLoading);
+  const error = resourceList.find((resource) => resource.error)?.error;
+
   return {
     data,
+    resources,
     error,
     isLoading,
     reload: () => setVersion((current) => current + 1),
