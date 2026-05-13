@@ -1,0 +1,30 @@
+# Python
+env/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+backend/.pytest_cache/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
+# Build artifacts copied for FastAPI static hosting
+backend/app/static/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Logs and local env
+*.log
+.env
+.env.*
+!.env.example

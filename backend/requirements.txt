@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+pandas
+pyarrow
+pydantic
+pytest
+httpx
+requests
+xlrd 
+openpyxl

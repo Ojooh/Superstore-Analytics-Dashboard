@@ -1,0 +1,66 @@
+{
+  "dashboard": {
+    "title": "Superstore Analytics",
+    "subtitle": "Sales, profit, customers, products, and regional performance",
+    "statusLabel": "Date scope",
+    "latestDateLabel": "Latest order date",
+    "rangeLabel": "Custom date range"
+  },
+  "filters": {
+    "title": "Filters",
+    "modeLabel": "Mode",
+    "latestMode": "Latest date",
+    "exactMode": "Exact date",
+    "rangeMode": "Date range",
+    "dateLabel": "Date",
+    "startDateLabel": "Start date",
+    "endDateLabel": "End date",
+    "regionLabel": "Region",
+    "categoryLabel": "Category",
+    "allRegions": "All regions",
+    "allCategories": "All categories",
+    "applyButton": "Apply filters",
+    "clearButton": "Clear"
+  },
+  "kpis": {
+    "totalSales": "Total Sales",
+    "totalProfit": "Profit",
+    "totalOrders": "Orders",
+    "profitMargin": "Margin",
+    "averageOrderValue": "Avg Order Value"
+  },
+  "sections": {
+    "salesTrend": "Sales Trend",
+    "regionalPerformance": "Regional Performance",
+    "categoryBreakdown": "Category Breakdown",
+    "discountProfit": "Discount vs Profit",
+    "topProducts": "Top Products",
+    "topCustomers": "Top Customers",
+    "keyInsights": "Key Insights"
+  },
+  "tables": {
+    "product": "Product",
+    "customer": "Customer",
+    "sales": "Sales",
+    "profit": "Profit",
+    "discount": "Discount",
+    "quantity": "Qty Ordered",
+    "unitPrice": "Unit Price",
+    "orders": "Orders"
+  },
+  "states": {
+    "loading": "Loading dashboard data",
+    "empty": "No data available",
+    "errorTitle": "Dashboard data could not be loaded",
+    "retry": "Retry"
+  },
+  "insights": {
+    "healthyMargin": "Profit margin is healthy for the selected period.",
+    "thinMargin": "Profit margin is thin for the selected period.",
+    "negativeProfit": "Profit is negative for the selected period.",
+    "leadingRegion": "{region} is the leading region by sales.",
+    "leadingCategory": "{category} is the top category by sales.",
+    "leadingProduct": "{product} is the top product by sales.",
+    "discountLosses": "Discounts at or above {discount}% include loss-making order lines."
+  }
+}
